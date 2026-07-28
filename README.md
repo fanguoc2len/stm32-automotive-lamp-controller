@@ -1,5 +1,7 @@
 # STM32 Automotive Lamp Controller
 
+[![Host Unit Tests](https://github.com/fanguoc2len/stm32-automotive-lamp-controller/actions/workflows/host-tests.yml/badge.svg)](https://github.com/fanguoc2len/stm32-automotive-lamp-controller/actions/workflows/host-tests.yml)
+
 Embedded C application for an STM32F103 that converts decoded vehicle
 signals into deterministic left, right, and hazard lamp commands.
 
@@ -11,6 +13,7 @@ signals into deterministic left, right, and hazard lamp commands.
 - Message timeout handling that returns lamp outputs to a safe OFF state
 - Defensive status APIs with null-pointer checks
 - Boot-time self-test for the lamp command decision logic
+- Host-side unit tests for platform-independent application modules
 - Requirement and test documentation with traceable identifiers
 
 ## Software flow
@@ -42,6 +45,7 @@ currently mapped to a physical GPIO output.
 Core/Inc/                    Application and generated headers
 Core/Src/                    Application and generated sources
 Drivers/                     STM32 HAL and CMSIS
+tests/                       Host-side application unit tests
 docs/REQUIREMENTS.md         Functional requirements
 docs/TEST_REPORT.md          Test cases and current execution status
 AutomotiveLampController.ioc STM32CubeMX configuration
@@ -54,6 +58,17 @@ AutomotiveLampController.ioc STM32CubeMX configuration
    regenerated.
 3. Select the `Debug` or `Release` configuration.
 4. Run **Project > Build Project**.
+
+## Host-side tests
+
+The command arbitration, CAN signal decoder, and vehicle-status APIs are
+independent from the STM32 HAL and can be checked on a development machine:
+
+```bash
+make test
+```
+
+GitHub Actions runs the same command for every push and pull request.
 
 ## Current scope
 
