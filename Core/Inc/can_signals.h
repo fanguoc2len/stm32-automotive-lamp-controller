@@ -1,14 +1,12 @@
-/*
- * can_signals.h
- *
- *  Created on: Jul 27, 2026
- *      Author: Admin
- */
-
-#ifndef INC_CAN_SIGNALS_H_
-#define INC_CAN_SIGNALS_H_
+#ifndef CAN_SIGNALS_H
+#define CAN_SIGNALS_H
 
 #include <stdint.h>
+
+#define CAN_FLAG_IGNITION_ON   (1U << 0U)
+#define CAN_FLAG_LEFT_REQUEST  (1U << 1U)
+#define CAN_FLAG_RIGHT_REQUEST (1U << 2U)
+#define CAN_FLAG_HAZARD_REQUEST (1U << 3U)
 
 typedef enum
 {
@@ -29,6 +27,5 @@ CanSignalsResult_t CanSignals_DecodeVehicle(
     uint8_t dlc,
     CanVehicleData_t *decoded);
 
-#endif /* INC_CAN_SIGNALS_H_ */
-
+#endif /* CAN_SIGNALS_H */
 
