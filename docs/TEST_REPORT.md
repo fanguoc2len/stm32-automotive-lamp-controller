@@ -1,7 +1,16 @@
 # Automotive Lamp Controller Test Report
 
-Hardware-dependent test cases are intentionally marked `NOT RUN` until a
-target board or automated host test harness is available.
+Platform-independent application logic is executed by
+`tests/test_application_logic.c` on the host and in GitHub Actions.
+GPIO timing and target-hardware behavior remain `NOT RUN`.
+
+## Automated verification summary
+
+- 26 host checks passed
+- Command arbitration: PASS
+- CAN payload decoding: PASS
+- Vehicle-status API and null-pointer handling: PASS
+- GPIO blink timing on STM32 hardware: NOT RUN
 
 ## TC-LAMP-001
 
@@ -13,9 +22,9 @@ Input: `vehicle_status = 0`
 
 Expected: `LAMP_COMMAND_OFF`
 
-Actual: Not executed
+Actual: `LampLogic_GetCommand(0U)` returned `LAMP_COMMAND_OFF`
 
-Result: NOT RUN
+Result: PASS
 
 ## TC-LAMP-002
 
@@ -34,9 +43,12 @@ Expected:
 - Command = `LAMP_COMMAND_HAZARD`
 - Left output equals right output
 
-Actual: Not executed
+Actual:
 
-Result: NOT RUN
+- Command arbitration returned `LAMP_COMMAND_HAZARD`
+- Physical left/right output synchronization was not executed
+
+Result: PARTIAL
 
 ## TC-CAN-LAMP-001
 
@@ -59,9 +71,15 @@ Expected:
 - Command = `LAMP_COMMAND_HAZARD`
 - Both lamp outputs blink synchronously
 
-Actual: Not executed
+Actual:
 
-Result: NOT RUN
+- RPM decoded as 2000
+- Temperature decoded as 60 degrees Celsius
+- Ignition and hazard status flags decoded correctly
+- Command arbitration returned `LAMP_COMMAND_HAZARD`
+- Physical blink output was not executed
+
+Result: PARTIAL
 
 ## TC-LAMP-003
 
@@ -83,6 +101,10 @@ Expected:
 - Both outputs are OFF at and after the timeout threshold
 - Input status remains unchanged during command arbitration
 
-Actual: Not executed
+Actual:
 
-Result: NOT RUN
+- Simultaneous requests returned `LAMP_COMMAND_HAZARD`
+- Input status remained unchanged
+- The 100 ms target-loop timeout boundary was not executed on hardware
+
+Result: PARTIAL
