@@ -16,16 +16,21 @@ signals into deterministic left, right, and hazard lamp commands.
 - Host-side unit tests for platform-independent application modules
 - Requirement and test documentation with traceable identifiers
 
-## Software flow
+## System Architecture
 
-```text
-CAN payload
-    |
-    v
-Signal decoder --> Vehicle status --> Command arbitration --> Lamp outputs
-                                                               |
-                                                               v
-                                                          GPIO PA5 (left)
+```mermaid
+flowchart LR
+    Payload["8-byte vehicle payload"] --> Decoder["CAN signal decoder"]
+    Decoder --> Status["Vehicle status bitmask"]
+    Payload --> Freshness["Message freshness monitor"]
+    Tick["HAL tick"] --> Freshness
+    Freshness -->|"timeout: clear status"| Status
+    Status --> Arbitration["Lamp command arbitration"]
+    Arbitration --> Timing["Non-blocking blink timing"]
+    Timing --> Left["Left lamp<br/>GPIO PA5"]
+    Timing --> Right["Right lamp<br/>logical output"]
+    Tests["Host unit tests"] -.-> Decoder
+    Tests -.-> Arbitration
 ```
 
 The right lamp is represented in the application logic. Only the left lamp is
