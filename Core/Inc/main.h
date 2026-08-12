@@ -60,6 +60,11 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN Private defines */
 
+#define LAMP_LEFT_Pin GPIO_PIN_5
+#define LAMP_LEFT_GPIO_Port GPIOA
+#define LAMP_RIGHT_Pin GPIO_PIN_6
+#define LAMP_RIGHT_GPIO_Port GPIOA
+
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

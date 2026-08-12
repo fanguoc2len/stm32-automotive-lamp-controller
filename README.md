@@ -24,12 +24,15 @@ CAN payload
     v
 Signal decoder --> Vehicle status --> Command arbitration --> Lamp outputs
                                                                |
-                                                               v
-                                                          GPIO PA5 (left)
+                                                +--------------+--------------+
+                                                |                             |
+                                                v                             v
+                                          GPIO PA5 (left)              GPIO PA6 (right)
 ```
 
-The right lamp is represented in the application logic. Only the left lamp is
-currently mapped to a physical GPIO output.
+Both outputs are active-high logic-level control signals. Use suitable
+automotive-rated external driver stages; do not connect lamp loads directly to
+the MCU pins.
 
 ## Target
 
@@ -37,7 +40,8 @@ currently mapped to a physical GPIO output.
 - Toolchain: STM32CubeIDE / GNU Arm Embedded
 - STM32Cube firmware: STM32Cube FW_F1 V1.8.7
 - Clock source: 8 MHz HSI
-- Configured output: PA5, push-pull, active high
+- Left output: PA5, push-pull, active high
+- Right output: PA6, push-pull, active high
 
 ## Repository layout
 
@@ -61,8 +65,8 @@ AutomotiveLampController.ioc STM32CubeMX configuration
 
 ## Host-side tests
 
-The command arbitration, CAN signal decoder, and vehicle-status APIs are
-independent from the STM32 HAL and can be checked on a development machine:
+The command arbitration, CAN signal decoder, vehicle-status APIs, and source
+configuration for both GPIO channels can be checked on a development machine:
 
 ```bash
 make test
@@ -75,5 +79,6 @@ GitHub Actions runs the same command for every push and pull request.
 The repository includes CAN signal decoding and message freshness handling,
 but the STM32 CAN peripheral and receive callback are not configured yet. A
 sample payload is processed during initialization to exercise the application
-path. Hardware-dependent tests remain marked `NOT RUN` until a target board or
-test harness is available.
+path. PA5 and PA6 are configured in firmware, while electrical and timing tests
+remain marked `NOT RUN` until a target board, protected output drivers, and lamp
+loads or a test harness are available.

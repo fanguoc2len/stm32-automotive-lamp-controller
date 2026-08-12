@@ -7,9 +7,12 @@ GPIO timing and target-hardware behavior remain `NOT RUN`.
 ## Automated verification summary
 
 - 26 host checks passed
+- 4 source-configuration checks passed
 - Command arbitration: PASS
 - CAN payload decoding: PASS
 - Vehicle-status API and null-pointer handling: PASS
+- CubeMX and firmware left/right GPIO mapping: PASS (source inspection)
+- `Core/Src/main.c` host syntax check with HAL/CMSIS headers: PASS
 - GPIO blink timing on STM32 hardware: NOT RUN
 
 ## TC-LAMP-001
@@ -49,6 +52,28 @@ Actual:
 - Physical left/right output synchronization was not executed
 
 Result: PARTIAL
+
+## TC-LAMP-GPIO-001
+
+Requirement: REQ-LAMP-008
+
+Test level: Host source-configuration regression
+
+Expected:
+
+- PA5 is configured as the left active-high push-pull output.
+- PA6 is configured as the right active-high push-pull output.
+- Both outputs are initialized OFF and written from their matching logical
+  lamp states.
+
+Actual:
+
+- `AutomotiveLampController.ioc` configures PA5 and PA6 as GPIO outputs.
+- `main.h` maps distinct left/right pin constants to PA5/PA6.
+- `main.c` initializes both pins low and writes both logical lamp states.
+- `tests/test_gpio_configuration.py` passed all four checks.
+
+Result: PASS (source configuration; target electrical test remains NOT RUN)
 
 ## TC-CAN-LAMP-001
 

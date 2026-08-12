@@ -79,6 +79,7 @@ static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
 static void LampOutputs_Update(LampCommand_t command,
                                uint32_t now);
+static void LampOutputs_WriteHardware(void);
 static uint8_t Time_IsElapsed(uint32_t now,
                               uint32_t last_tick,
                               uint32_t period);
@@ -140,7 +141,7 @@ int main(void)
   vehicle_message_last_tick = HAL_GetTick();
   vehicle_message_received = 1U;
   common_blink_last_tick = HAL_GetTick();
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+  LampOutputs_WriteHardware();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -159,13 +160,7 @@ int main(void)
 
     current_lamp_command = LampLogic_GetCommand(vehicle_status);
     LampOutputs_Update(current_lamp_command, now);
-
-    HAL_GPIO_WritePin(
-        GPIOA,
-        GPIO_PIN_5,
-        (lamps[LAMP_LEFT].output_on != 0U)
-            ? GPIO_PIN_SET
-            : GPIO_PIN_RESET);
+    LampOutputs_WriteHardware();
   }
   /* USER CODE END 3 */
  }
@@ -222,10 +217,12 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOA_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(LAMP_LEFT_GPIO_Port,
+                    LAMP_LEFT_Pin | LAMP_RIGHT_Pin,
+                    GPIO_PIN_RESET);
 
-  /*Configure GPIO pin : PA5 */
-  GPIO_InitStruct.Pin = GPIO_PIN_5;
+  /*Configure GPIO pins : PA5 PA6 */
+  GPIO_InitStruct.Pin = LAMP_LEFT_Pin | LAMP_RIGHT_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -289,6 +286,22 @@ static void LampOutputs_Update(LampCommand_t command,
     default:
         break;
     }
+}
+
+static void LampOutputs_WriteHardware(void)
+{
+    HAL_GPIO_WritePin(
+        LAMP_LEFT_GPIO_Port,
+        LAMP_LEFT_Pin,
+        (lamps[LAMP_LEFT].output_on != 0U)
+            ? GPIO_PIN_SET
+            : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(
+        LAMP_RIGHT_GPIO_Port,
+        LAMP_RIGHT_Pin,
+        (lamps[LAMP_RIGHT].output_on != 0U)
+            ? GPIO_PIN_SET
+            : GPIO_PIN_RESET);
 }
 
 /* USER CODE END 4 */

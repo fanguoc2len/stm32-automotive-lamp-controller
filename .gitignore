@@ -4,3 +4,4 @@ build-host/
 .metadata/
 *.su
 *.cyclo
+.thesis-team/

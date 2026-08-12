@@ -38,3 +38,10 @@ The original input status shall remain unchanged.
 
 When no valid vehicle message has been received for 100 ms, the controller
 shall clear the active vehicle status and switch both lamp outputs OFF.
+
+### REQ-LAMP-008 — Physical output mapping
+
+The left lamp command shall drive the active-high PA5 output and the right lamp
+command shall drive the active-high PA6 output. Both pins are logic-level
+control signals for external protected lamp drivers and shall not directly
+supply an automotive lamp load.
