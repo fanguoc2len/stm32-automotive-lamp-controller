@@ -1,0 +1,45 @@
+name: Firmware CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ARM toolchain and static analyzer
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gcc-arm-none-eabi libnewlib-arm-none-eabi cppcheck
+
+      - name: Host tests and integration checks
+        run: make test
+
+      - name: Static analysis
+        run: make static-analysis
+
+      - name: Host coverage
+        run: make coverage
+
+      - name: Full STM32 firmware build
+        run: make firmware
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutomotiveLampController-firmware
+          path: |
+            build-firmware/AutomotiveLampController.elf
+            build-firmware/AutomotiveLampController.hex
+            build-firmware/AutomotiveLampController.bin
+            build-firmware/AutomotiveLampController.map

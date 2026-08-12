@@ -3,10 +3,10 @@
 
 #include <stdint.h>
 
-#define STATUS_IGNITION_ON   (1UL << 0U)
-#define STATUS_LEFT_REQUEST  (1UL << 1U)
+#define STATUS_IGNITION_ON    (1UL << 0U)
+#define STATUS_LEFT_REQUEST   (1UL << 1U)
 #define STATUS_HAZARD_REQUEST (1UL << 2U)
-#define STATUS_RIGHT_REQUEST (1UL << 3U)
+#define STATUS_RIGHT_REQUEST  (1UL << 3U)
 
 typedef enum
 {

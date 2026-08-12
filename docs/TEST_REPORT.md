@@ -1,135 +1,54 @@
 # Automotive Lamp Controller Test Report
 
-Platform-independent application logic is executed by
-`tests/test_application_logic.c` on the host and in GitHub Actions.
-GPIO timing and target-hardware behavior remain `NOT RUN`.
+Execution date: 2026-08-12
 
 ## Automated verification summary
 
-- 26 host checks passed
-- 4 source-configuration checks passed
-- Command arbitration: PASS
-- CAN payload decoding: PASS
-- Vehicle-status API and null-pointer handling: PASS
-- CubeMX and firmware left/right GPIO mapping: PASS (source inspection)
-- `Core/Src/main.c` host syntax check with HAL/CMSIS headers: PASS
-- GPIO blink timing on STM32 hardware: NOT RUN
+| Verification | Result | Evidence |
+|---|---|---|
+| Host behavior suite | PASS | 100 checks |
+| CubeMX/source integration suite | PASS | 6 tests |
+| Host syntax check of main/MSP/IRQ | PASS | warnings treated as errors |
+| Cppcheck application analysis | PASS | warning/performance/portability profiles |
+| Host line coverage | PASS | 97.89% of application-module lines |
+| Full Cortex-M3 compile and link | PASS | GNU Arm Embedded 13.2.1 |
+| Firmware size | PASS | 6,276 B flash image, 1,808 B static RAM |
+| Target electrical/CAN/HIL tests | NOT RUN | hardware not available in this environment |
 
-## TC-LAMP-001
+Commands used:
 
-Requirement: REQ-LAMP-001
+```bash
+make test
+make static-analysis
+make firmware
+git diff --check
+```
 
-Test level: Unit
+## Traceability
 
-Input: `vehicle_status = 0`
+| Test area | Requirements | Host result | Target result |
+|---|---|---|---|
+| Boot and fail-safe OFF | REQ-LAMP-001, REQ-LAMP-007 | PASS | NOT RUN |
+| Exhaustive arbitration combinations | REQ-LAMP-002..005 | PASS | NOT RUN |
+| Immediate ON and 500 ms blink | REQ-LAMP-006 | PASS | NOT RUN |
+| Delayed update and tick wrap-around | REQ-LAMP-006 | PASS | NOT RUN |
+| Timeout at 99/100 ms and wrap-around | REQ-LAMP-007 | PASS | NOT RUN |
+| CAN DLC/null/boundary decoding | REQ-CAN-001, REQ-CAN-002 | PASS | NOT RUN |
+| Queue FIFO, wrap, overflow, null handling | REQ-CAN-003 | PASS | NOT RUN |
+| CAN filter, ISR, bus-off configuration | REQ-CAN-001, REQ-CAN-004 | PASS by source/config inspection | NOT RUN |
+| PA5/PA6 mapping and boot low | REQ-HW-001 | PASS by source/config inspection | NOT RUN |
+| SWD preservation | REQ-DBG-001 | PASS by source/config inspection | NOT RUN |
 
-Expected: `LAMP_COMMAND_OFF`
+## Remaining target tests
 
-Actual: `LampLogic_GetCommand(0U)` returned `LAMP_COMMAND_OFF`
-
-Result: PASS
-
-## TC-LAMP-002
-
-Requirement: REQ-LAMP-002
-
-Test level: Unit
-
-Input:
-
-- Ignition = 1
-- Left = 1
-- Right = 0
-- Hazard = 1
-
-Expected:
-- Command = `LAMP_COMMAND_HAZARD`
-- Left output equals right output
-
-Actual:
-
-- Command arbitration returned `LAMP_COMMAND_HAZARD`
-- Physical left/right output synchronization was not executed
-
-Result: PARTIAL
-
-## TC-LAMP-GPIO-001
-
-Requirement: REQ-LAMP-008
-
-Test level: Host source-configuration regression
-
-Expected:
-
-- PA5 is configured as the left active-high push-pull output.
-- PA6 is configured as the right active-high push-pull output.
-- Both outputs are initialized OFF and written from their matching logical
-  lamp states.
-
-Actual:
-
-- `AutomotiveLampController.ioc` configures PA5 and PA6 as GPIO outputs.
-- `main.h` maps distinct left/right pin constants to PA5/PA6.
-- `main.c` initializes both pins low and writes both logical lamp states.
-- `tests/test_gpio_configuration.py` passed all four checks.
-
-Result: PASS (source configuration; target electrical test remains NOT RUN)
-
-## TC-CAN-LAMP-001
-
-Requirements:
-- REQ-LAMP-002
-- REQ-LAMP-005
-
-Test level: Integration
-
-Input CAN frame:
-- ID = 0x321
-- DLC = 4
-- Data = 40 1F 64 09
-
-Expected:
-- RPM = 2000
-- Temperature = 60 degrees Celsius
-- Ignition = ON
-- Hazard = ON
-- Command = `LAMP_COMMAND_HAZARD`
-- Both lamp outputs blink synchronously
-
-Actual:
-
-- RPM decoded as 2000
-- Temperature decoded as 60 degrees Celsius
-- Ignition and hazard status flags decoded correctly
-- Command arbitration returned `LAMP_COMMAND_HAZARD`
-- Physical blink output was not executed
-
-Result: PARTIAL
-
-## TC-LAMP-003
-
-Requirements:
-
-- REQ-LAMP-006
-- REQ-LAMP-007
-
-Test level: Unit / integration
-
-Inputs:
-
-- Left and right requests active simultaneously
-- Vehicle message age transitions from 99 ms to 100 ms
-
-Expected:
-
-- Both outputs use the same blink phase before timeout
-- Both outputs are OFF at and after the timeout threshold
-- Input status remains unchanged during command arbitration
-
-Actual:
-
-- Simultaneous requests returned `LAMP_COMMAND_HAZARD`
-- Input status remained unchanged
-- The 100 ms target-loop timeout boundary was not executed on hardware
-
-Result: PARTIAL
+1. Verify CAN reception at 500 kbit/s using a transceiver and repeated ID
+   `0x321` frames with a period below 100 ms.
+2. Measure PA5/PA6 first-response latency and 500 ms half-period with a logic
+   analyzer, including CPU/interrupt load.
+3. Stop CAN traffic and verify both outputs become low at the 100 ms boundary.
+4. Force malformed frames, RX overload, error-passive, and bus-off conditions
+   and inspect diagnostic state/recovery.
+5. Test protected output drivers with representative lamp loads, shorts,
+   reverse supply, temperature, and supply transients.
+6. Validate HSI tolerance on the actual board or migrate CAN timing to a
+   qualified external clock source.

@@ -71,13 +71,58 @@ void HAL_MspInit(void)
 
   /* System interrupt init*/
 
-  /** DISABLE: JTAG-DP Disabled and SW-DP Disabled
-  */
-  __HAL_AFIO_REMAP_SWJ_DISABLE();
+  /** Keep SWD enabled while releasing the JTAG-only pins. */
+  __HAL_AFIO_REMAP_SWJ_NOJTAG();
 
   /* USER CODE BEGIN MspInit 1 */
 
   /* USER CODE END MspInit 1 */
+}
+
+/**
+  * @brief CAN MSP Initialization
+  * @param hcan_msp CAN handle pointer
+  */
+void HAL_CAN_MspInit(CAN_HandleTypeDef *hcan_msp)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+
+  if (hcan_msp->Instance == CAN1)
+  {
+    __HAL_RCC_CAN1_CLK_ENABLE();
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+
+    /* CAN1 RX: PA11, CAN1 TX: PA12. */
+    GPIO_InitStruct.Pin = GPIO_PIN_11;
+    GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+    GPIO_InitStruct.Pin = GPIO_PIN_12;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+    HAL_NVIC_SetPriority(USB_LP_CAN1_RX0_IRQn, 5U, 0U);
+    HAL_NVIC_EnableIRQ(USB_LP_CAN1_RX0_IRQn);
+    HAL_NVIC_SetPriority(CAN1_SCE_IRQn, 6U, 0U);
+    HAL_NVIC_EnableIRQ(CAN1_SCE_IRQn);
+  }
+}
+
+/**
+  * @brief CAN MSP De-Initialization
+  * @param hcan_msp CAN handle pointer
+  */
+void HAL_CAN_MspDeInit(CAN_HandleTypeDef *hcan_msp)
+{
+  if (hcan_msp->Instance == CAN1)
+  {
+    __HAL_RCC_CAN1_CLK_DISABLE();
+    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_11 | GPIO_PIN_12);
+    HAL_NVIC_DisableIRQ(USB_LP_CAN1_RX0_IRQn);
+    HAL_NVIC_DisableIRQ(CAN1_SCE_IRQn);
+  }
 }
 
 /* USER CODE BEGIN 1 */
