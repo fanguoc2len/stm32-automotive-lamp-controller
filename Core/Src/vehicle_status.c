@@ -2,8 +2,7 @@
 
 #include <stddef.h>
 
-VehicleStatusResult_t VehicleStatus_Set(uint32_t *status,
-                                        uint32_t mask)
+VehicleStatusResult_t VehicleStatus_Set(uint32_t *status, uint32_t mask)
 {
     if (status == NULL)
     {
@@ -11,12 +10,10 @@ VehicleStatusResult_t VehicleStatus_Set(uint32_t *status,
     }
 
     *status |= mask;
-
     return VEHICLE_STATUS_OK;
 }
 
-VehicleStatusResult_t VehicleStatus_Clear(uint32_t *status,
-                                          uint32_t mask)
+VehicleStatusResult_t VehicleStatus_Clear(uint32_t *status, uint32_t mask)
 {
     if (status == NULL)
     {
@@ -24,12 +21,10 @@ VehicleStatusResult_t VehicleStatus_Clear(uint32_t *status,
     }
 
     *status &= ~mask;
-
     return VEHICLE_STATUS_OK;
 }
 
-VehicleStatusResult_t VehicleStatus_Toggle(uint32_t *status,
-                                           uint32_t mask)
+VehicleStatusResult_t VehicleStatus_Toggle(uint32_t *status, uint32_t mask)
 {
     if (status == NULL)
     {
@@ -37,16 +32,10 @@ VehicleStatusResult_t VehicleStatus_Toggle(uint32_t *status,
     }
 
     *status ^= mask;
-
     return VEHICLE_STATUS_OK;
 }
 
 uint8_t VehicleStatus_IsSet(uint32_t status, uint32_t mask)
 {
-    if ((status & mask) != 0U)
-    {
-        return 1U;
-    }
-
-    return 0U;
+    return ((status & mask) != 0U) ? 1U : 0U;
 }

@@ -1,47 +1,76 @@
 # Automotive Lamp Controller Requirements
 
-## Requirements
+## Functional requirements
 
 ### REQ-LAMP-001 — Safe initialization
 
-After initialization, the left and right lamp outputs shall be OFF.
+After initialization and on fatal software error, the left and right lamp
+outputs shall be OFF.
 
 ### REQ-LAMP-002 — Hazard priority
 
-When `HAZARD_REQUEST` is active, both lamps shall blink synchronously.
-`HAZARD_REQUEST` shall have priority over individual left and right requests.
+When `HAZARD_REQUEST` is active, both lamps shall blink synchronously. Hazard
+shall have priority over individual left and right requests and shall not
+require ignition.
 
 ### REQ-LAMP-003 — Left turn request
 
-When `IGNITION_ON` is active, `HAZARD_REQUEST` is inactive, and
-`LEFT_REQUEST` is active, the left lamp shall blink and the right lamp shall
-remain OFF.
+When ignition is ON, hazard is inactive, and `LEFT_REQUEST` is active, the left
+lamp shall blink and the right lamp shall remain OFF.
 
 ### REQ-LAMP-004 — Right turn request
 
-When `IGNITION_ON` is active, `HAZARD_REQUEST` is inactive, and
-`RIGHT_REQUEST` is active, the right lamp shall blink and the left lamp shall
-remain OFF.
+When ignition is ON, hazard is inactive, and `RIGHT_REQUEST` is active, the
+right lamp shall blink and the left lamp shall remain OFF.
 
-### REQ-LAMP-005 — Blink timing
+### REQ-LAMP-005 — Simultaneous requests
 
-A blinking lamp shall toggle its output every 500 ms.
+Simultaneous left and right requests shall be handled as hazard without
+modifying the input status.
 
-### REQ-LAMP-006 — Simultaneous requests
+### REQ-LAMP-006 — Blink timing
 
-When `LEFT_REQUEST` and `RIGHT_REQUEST` are active simultaneously, the
-controller shall operate both lamps synchronously as hazard lamps regardless
-of the `HAZARD_REQUEST` value.
-The original input status shall remain unchanged.
+A new active command shall start with its output ON immediately. Active outputs
+shall then toggle every 500 ms and left/right hazard outputs shall use one
+shared phase. Timing arithmetic shall remain correct across a 32-bit tick wrap.
 
 ### REQ-LAMP-007 — Communication timeout
 
-When no valid vehicle message has been received for 100 ms, the controller
-shall clear the active vehicle status and switch both lamp outputs OFF.
+Until a valid vehicle frame is received, and at or after 100 ms without another
+valid frame, both outputs shall be OFF.
 
-### REQ-LAMP-008 — Physical output mapping
+### REQ-CAN-001 — Accepted frame
 
-The left lamp command shall drive the active-high PA5 output and the right lamp
-command shall drive the active-high PA6 output. Both pins are logic-level
-control signals for external protected lamp drivers and shall not directly
-supply an automotive lamp load.
+The controller shall accept only an 11-bit standard CAN data frame with ID
+`0x321` and DLC 4 for vehicle status.
+
+### REQ-CAN-002 — Signal decoding
+
+The vehicle frame shall decode little-endian engine-speed raw data divided by
+four, coolant temperature with a -40 degree offset, and ignition/left/right/
+hazard flags from byte 3 bits 0..3.
+
+### REQ-CAN-003 — Receive buffering
+
+CAN frames shall be transferred from interrupt context to the main loop through
+a bounded FIFO queue. Queue overflow and decode failures shall be observable as
+diagnostic fault bits.
+
+### REQ-CAN-004 — CAN error supervision
+
+The CAN controller shall use automatic bus-off recovery and expose bus-off as a
+diagnostic fault bit.
+
+### REQ-HW-001 — Output mapping
+
+Left shall drive active-high PA5 and right shall drive active-high PA6. Both
+outputs shall boot low.
+
+### REQ-HW-002 — External interfaces
+
+PA11/PA12 shall connect to a CAN transceiver. PA5/PA6 shall connect only to
+protected external lamp drivers and shall not directly supply lamp loads.
+
+### REQ-DBG-001 — Debug access
+
+SWD shall remain enabled on PA13/PA14.

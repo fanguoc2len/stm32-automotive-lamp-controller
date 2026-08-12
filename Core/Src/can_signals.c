@@ -1,4 +1,6 @@
 #include "can_signals.h"
+
+#include "app_config.h"
 #include "vehicle_status.h"
 
 #include <stddef.h>
@@ -16,16 +18,15 @@ CanSignalsResult_t CanSignals_DecodeVehicle(
         return CAN_SIGNALS_ERROR_NULL_POINTER;
     }
 
-    if (dlc < 4U)
+    if (dlc != APP_VEHICLE_STATUS_DLC)
     {
         return CAN_SIGNALS_ERROR_INVALID_DLC;
     }
 
-    rpm_raw = (uint16_t)data[0]
-              | ((uint16_t)data[1] << 8U);
+    rpm_raw = (uint16_t)data[0] |
+              ((uint16_t)data[1] << 8U);
 
     decoded->engine_speed_rpm = (uint16_t)(rpm_raw / 4U);
-
     decoded->coolant_temperature_c = (int16_t)data[2] - 40;
 
     flags = data[3];

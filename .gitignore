@@ -1,7 +1,13 @@
 Debug/
 Release/
 build-host/
+build-firmware/
+build-coverage/
+*.gcov
+*.gcda
+*.gcno
+*.d
+*.o
 .metadata/
 *.su
 *.cyclo
-.thesis-team/

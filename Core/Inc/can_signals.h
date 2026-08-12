@@ -3,9 +3,9 @@
 
 #include <stdint.h>
 
-#define CAN_FLAG_IGNITION_ON   (1U << 0U)
-#define CAN_FLAG_LEFT_REQUEST  (1U << 1U)
-#define CAN_FLAG_RIGHT_REQUEST (1U << 2U)
+#define CAN_FLAG_IGNITION_ON    (1U << 0U)
+#define CAN_FLAG_LEFT_REQUEST   (1U << 1U)
+#define CAN_FLAG_RIGHT_REQUEST  (1U << 2U)
 #define CAN_FLAG_HAZARD_REQUEST (1U << 3U)
 
 typedef enum
@@ -28,4 +28,3 @@ CanSignalsResult_t CanSignals_DecodeVehicle(
     CanVehicleData_t *decoded);
 
 #endif /* CAN_SIGNALS_H */
-
